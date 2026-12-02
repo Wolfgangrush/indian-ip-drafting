@@ -1,9 +1,0 @@
-LICENSE
-NOTICE.md
-README.md
-pyproject.toml
-indian_ip_drafting.egg-info/PKG-INFO
-indian_ip_drafting.egg-info/SOURCES.txt
-indian_ip_drafting.egg-info/dependency_links.txt
-indian_ip_drafting.egg-info/requires.txt
-indian_ip_drafting.egg-info/top_level.txt

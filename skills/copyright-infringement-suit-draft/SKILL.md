@@ -57,7 +57,7 @@ Section 62 of the Copyright Act 1957 is a *suis generis* jurisdictional provisio
 
 ## Section 52 fair-dealing anticipation
 
-Every copyright infringement plaint must anticipate the Defendant's Section 52 fair-dealing defence. The Drafter, in the Grounds, pleads pre-emptively that the Defendant's use does not fall within any of the Section 52 sub-clauses (Section 52(1)(a) fair dealing for research / private use / criticism / review / news reporting / Section 52(1)(h) reproduction of judicial proceedings / Section 52(1)(i) educational use / Section 52(1)(za) / (zb) / (zc) intermediary safe harbours). The Drafter does not invent factual particulars — it adds the prophylactic ground based on `case-facts.md`.
+Every copyright infringement plaint must anticipate the Defendant's Section 52 fair-dealing defence. The Drafter, in the Grounds, pleads pre-emptively that the Defendant's use does not fall within any of the Section 52 sub-clauses (Section 52(1)(a) fair dealing for research / private use / criticism / review / news reporting / Section 52(1)(h) reproduction of judicial proceedings / Section 52(1)(i) educational use / Section 52(1)(zb) / (zc) transient or incidental electronic storage / electronic links safe harbours). The Drafter does not invent factual particulars — it adds the prophylactic ground based on `case-facts.md`.
 
 ## Copyright firewall reminder
 

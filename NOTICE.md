@@ -22,7 +22,7 @@ This plugin contains the following categories of content, and **only** the follo
 
 (e) **Generic placeholders** — every variable in every template is a placeholder (`[Plaintiff]`, `[Defendant]`, `[Copyright Work Title]`, `[Trade Mark]`, `[Patent No.]`, `[Design Registration No.]`, `[Date of First Publication]`, `[Date of First Use]`, `[Date of Registration]`, `[Date of Priority]`, `[Schedule of Infringing Product]`, `[Damages Quantum]`). No placeholder is filled with any specific plaintiff, defendant, copyright work title, trade mark, patent number, design registration number, infringing-product description, damages figure, or any other identifying information.
 
-(f) **Anti-hallucination and privacy-firewall workflow** — six agents (Reader, Format, Drafter, Verifier, Refiner, Overseer) that operate on a case folder supplied by the user. The plugin itself contains no case folder. The Reader substitutes every plaintiff name, defendant name, copyright-work title, trade-mark name, patent number, design registration number, infringing-product name, and damages-quantum figure with placeholders before downstream AI processing.
+(f) **Anti-hallucination and placeholder-drafting workflow** — six agents (Reader, Format, Drafter, Verifier, Refiner, Overseer) that operate on a case folder supplied by the user. The plugin itself contains no case folder. The Reader uses `[Placeholder]` labels in `case-facts.md` as a drafting aid (NOT a privacy control — case documents you load and `case-facts.md` are sent to the AI model you use, Claude or Gemini, which sees real names, numbers, and figures; if confidentiality requires masking client identifiers, remove or mask them before loading documents, optionally using the separate `pseudonymisation-gateway` repository by hand).
 
 ---
 
@@ -42,7 +42,7 @@ This plugin does **not** contain any of the following, and has never contained a
 
 (f) **No client list, no panel-counsel list of any rights holder, no chamber list, no associate list, no opposing-counsel list, no Judge-specific intelligence, no Roster-specific intelligence.**
 
-(g) **No tracking, no telemetry, no analytics, no opt-in error reporting, no login, no account, no cloud sync.** The plugin runs entirely on the user's machine. The author receives no information about who installs the plugin, who uses it, on what cases, with what consideration, with what outcomes.
+(g) **No tracking, no telemetry, no analytics, no opt-in error reporting, no login, no account, no cloud sync to the Publisher.** The plugin runs locally in your AI CLI/editor and sends your case prompts only to the AI model you use (Claude or Gemini). The author receives no information about who installs the plugin, who uses it, on what cases, with what consideration, with what outcomes.
 
 (h) **No verbatim prose from any proprietary corpus.** Specifically, the plugin contains no verbatim prose from any private precedent collection. The clauses pertaining to *Moral Rights* and *Reversionary Interests* under the Copyright Act 1957 are encoded by reference to Section 19 of the Copyright Act 1957 only, in statutory-only paraphrase, without importing proprietary commentary or proprietary clause-text.
 

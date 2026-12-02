@@ -1,6 +1,6 @@
 ---
 name: design-piracy-suit-draft
-description: Draft a civil suit for piracy of a registered design under Section 22 of the Designs Act 2000 read with the Section 19 cancellation framework. Jurisdictional anchor under Section 22(4) (Court of District Judge or above; on counter-claim for cancellation under Section 19, the suit transfers to the High Court). Encodes the Section 22 piracy framework, the Section 11 term of registration (10 years initial + 5 years extension), the Section 19 cancellation grounds (no prior publication / no contrary-to-public-order / no scandalous matter / novel / not significantly distinguishable from known designs), the Section 22(2) damages cap (Rs. 25,000 per design contravention not exceeding Rs. 50,000 per design), the Bharat Glass Tube v. Gopal Glass Works novelty / originality framework, the Carlsberg Breweries v. Som Distilleries composite-suit framework (design piracy + passing-off), and the functionality exclusion (design dictated solely by function). Auto-fires on "draft design piracy suit", "draft Section 22 Designs Act suit", "draft design infringement suit" and similar trigger phrases.
+description: Draft a civil suit for piracy of a registered design under Section 22 of the Designs Act 2000 read with the Section 19 cancellation framework. Jurisdictional anchor under Section 22(4) (Court of District Judge or above; on counter-claim for cancellation under Section 19, the suit transfers to the High Court). Encodes the Section 22 piracy framework, the Section 11 term of registration (10 years initial + 5 years extension), the Section 19 cancellation grounds (no prior publication / no contrary-to-public-order / no scandalous matter / novel / not significantly distinguishable from known designs), the Section 22(2)(a) contract-debt cap (Rs. 25,000 per contravention not exceeding Rs. 50,000 per design) vs Section 22(2)(b) uncapped suit for damages and injunction, the Bharat Glass Tube v. Gopal Glass Works novelty / originality framework, the Carlsberg Breweries v. Som Distilleries composite-suit framework (design piracy + passing-off), and the functionality exclusion (design dictated solely by function). Auto-fires on "draft design piracy suit", "draft Section 22 Designs Act suit", "draft design infringement suit" and similar trigger phrases.
 allowed-tools: Read, Write, Edit, Bash, Glob
 ---
 
@@ -12,13 +12,13 @@ Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
 ## Case-type metadata
 
 ```yaml
-case_type_line: SUIT FOR PERMANENT INJUNCTION RESTRAINING PIRACY OF REGISTERED DESIGN, DAMAGES (SUBJECT TO STATUTORY CAP) OR CONTRACT-DEBT RECOVERY, DELIVERY-UP OF INFRINGING ARTICLES / DIES / BLOCKS / MOULDS, AND COSTS UNDER SECTION 22 OF THE DESIGNS ACT 2000
+case_type_line: SUIT FOR PERMANENT INJUNCTION RESTRAINING PIRACY OF REGISTERED DESIGN, UNCAPPED DAMAGES UNDER SECTION 22(2)(b) OR CONTRACT-DEBT RECOVERY (SUBJECT TO SECTION 22(2)(a) CAP), DELIVERY-UP OF INFRINGING ARTICLES / DIES / BLOCKS / MOULDS, AND COSTS UNDER SECTION 22 OF THE DESIGNS ACT 2000
 case_short_code: DESIGN_PIRACY_SUIT
 case_number_prefix: CS (COMM) / CS (COMM.IPD) / CS (OS) — Court of District Judge or High Court Commercial Division depending on pecuniary jurisdiction; on counter-claim for cancellation under Section 19, transfer to High Court under Section 22(4)
 pleading_type: Plaint
 typical_forum: Court of District Judge or above under Section 22(4) of the Designs Act 2000; on counter-claim for cancellation under Section 19, transfer to the High Court
 typical_parties: Plaintiff (registered design proprietor / assignee) + Defendant(s) (alleged infringer — manufacturer / seller / importer of articles to which the registered design has been pirated)
-statutory_opening: "This suit is filed under Section 22 of the Designs Act 2000 read with the Code of Civil Procedure 1908, the Specific Relief Act 1963, and the Commercial Courts Act 2015, for permanent injunction restraining the Defendants from piracy of the Plaintiff's registered Design No. ___ (in Class ___ under the Locarno Classification), damages subject to the statutory cap under Section 22(2) OR recovery as contract-debt at the Plaintiff's election, delivery-up of all infringing articles / dies / blocks / moulds / tools used in the manufacture, and costs."
+statutory_opening: "This suit is filed under Section 22 of the Designs Act 2000 read with the Code of Civil Procedure 1908, the Specific Relief Act 1963, and the Commercial Courts Act 2015, for permanent injunction restraining the Defendants from piracy of the Plaintiff's registered Design No. ___ (in Class ___ under the Locarno Classification), uncapped damages under Section 22(2)(b) OR recovery as a contract debt subject to the statutory cap under Section 22(2)(a) at the Plaintiff's election, delivery-up of all infringing articles / dies / blocks / moulds / tools used in the manufacture, and costs."
 ground_clauses:
   - "Plaintiff's title — the Plaintiff is the registered proprietor of Design No. ___ in Class ___ (under the Locarno Classification) registered on ____ ('the Suit Design'), the registration being valid and subsisting on the date of institution of the suit (Exhibit ___ — registration certificate with representations of the Suit Design)."
   - "Term of registration — under Section 11 of the Designs Act 2000, the Suit Design's registration is in force for an initial period of 10 years from the date of registration, extendable by 5 years on payment of the prescribed fee. The current term [originally registered / extended] expires on ____ (Exhibit ___ — extension certificate where applicable)."
@@ -30,7 +30,7 @@ ground_clauses:
   - "Section 12A Commercial Courts Act 2015 exemption — urgent interim relief is contemplated and prayed for (Application No. ___), pleading the exemption from pre-institution mediation under the *Patil Automation v. Rakheja Engineers* (2022) 10 SCC 1 framework."
 prayer_clauses:
   - "(a) Pass a decree of permanent injunction restraining the Defendants, by themselves, their servants, agents, distributors, retailers, and all persons claiming through them, from applying, causing to be applied, publishing, or exposing for sale any article to which the Plaintiff's registered Design No. ___ has been applied or to which any fraudulent or obvious imitation thereof has been applied;"
-  - "(b) Pass a decree for damages, subject to the cap under Section 22(2) of the Designs Act 2000 (Rs. 25,000 per design contravention, not exceeding Rs. 50,000 in respect of any one design), OR direct the Defendants to pay the contract-debt amount at the Plaintiff's election;"
+  - "(b) Pass a decree for damages under Section 22(2)(b) of the Designs Act 2000, OR direct the Defendants to pay the sum recoverable as a contract debt under Section 22(2)(a) (capped at Rs. 25,000 per contravention, not exceeding Rs. 50,000 in total in respect of any one design) at the Plaintiff's election;"
   - "(c) Pass a decree directing the Defendants to deliver up to the Plaintiff for destruction all infringing articles, together with all dies, blocks, moulds, and tools used in the manufacture of the infringing articles;"
   - "(d) Pass a decree for costs of the suit;"
 mandatory_exhibits:
@@ -53,9 +53,9 @@ accompanying_applications:
 court_fee: "Ad valorem under the applicable State Court-Fees Act on the damages quantum or as per the High Court Original Side Rules"
 ```
 
-## Section 22(2) damages cap
+## Section 22(2) contract-debt cap vs uncapped damages
 
-Section 22(2) of the Designs Act 2000 imposes a statutory cap on damages — Rs. 25,000 per design contravention, not exceeding Rs. 50,000 in respect of any one design. The Drafter pleads the damages within the statutory cap and notes the Plaintiff's election to either (a) take damages within the cap, or (b) recover the same as contract-debt under Section 22(2)(b) — the contract-debt route offers the Plaintiff potentially a higher recovery in appropriate cases.
+Under Section 22(2) of the Designs Act 2000, clause (a) caps recovery **as a contract debt** at Rs. 25,000 per contravention, not exceeding Rs. 50,000 in total in respect of any one design, whereas clause (b) allows the proprietor to elect to bring a **suit for recovery of damages and injunction**, where damages are **not** subject to that statutory cap. The Drafter notes the Plaintiff's election between (a) capped contract-debt recovery under Section 22(2)(a), or (b) an uncapped suit for recovery of damages and injunction under Section 22(2)(b) — the damages route under Section 22(2)(b) offers potentially higher recovery where higher loss is proved.
 
 ## Composite suit (design piracy + passing-off)
 

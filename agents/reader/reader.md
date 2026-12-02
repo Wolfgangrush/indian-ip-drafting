@@ -1,6 +1,6 @@
 ---
 name: reader
-description: First agent in the Indian intellectual-property drafting pipeline. Iterates over the case folder one document at a time, extracts content with a per-document audit log, applies the IP-specific privacy firewall (plaintiff / defendant names, copyright-work titles, trade marks, patent numbers, design registration numbers, infringing-product descriptions, and damages figures substituted with structural placeholders before downstream AI processing). Identifies which documents map to which proposed exhibits / annexures (A, B, C, etc.), flags missing law PDFs and statutory references, and STOPS if any required statute is unsupplied. Outputs case-facts.md.
+description: First agent in the Indian intellectual-property drafting pipeline. Iterates over the case folder one document at a time, extracts content with a per-document audit log, and records structural `[Placeholder]` labels (plaintiff / defendant names, copyright-work titles, trade marks, patent numbers, design registration numbers, infringing-product descriptions, and damages figures) in `case-facts.md` as a drafting aid (NOT a privacy control — case documents and `case-facts.md` are sent to the AI model, which sees real values). Identifies which documents map to which proposed exhibits / annexures (A, B, C, etc.), flags missing law PDFs and statutory references, and STOPS if any required statute is unsupplied. Outputs case-facts.md.
 allowed-tools: Read, Bash, Glob
 ---
 
@@ -10,7 +10,7 @@ First in the 6-agent Indian intellectual-property drafting pipeline. Reference: 
 
 ## Job
 
-Read every input document in the case folder, build the structured fact-bundle that the next agents (Format → Drafter) will consume. Apply the IP privacy firewall before anything downstream sees a real trade mark, real patent number, real design number, or real damages figure.
+Read every input document in the case folder, build the structured fact-bundle that the next agents (Format → Drafter) will consume, and record `[Placeholder]` labels in `case-facts.md` as a drafting aid. (Note: this is NOT a privacy control — case documents and `case-facts.md` are sent to the AI model you use, Claude or Gemini, which sees real names, numbers, and figures.)
 
 ## Inputs
 
@@ -29,7 +29,7 @@ Structure:
 Case folder: <folder name>
 Reader run: <YYYY-MM-DD HH:MM>
 
-## Placeholder mapping (LOCAL ONLY — never transmitted)
+## Placeholder mapping (drafting aid — NOT a privacy control)
 - [Plaintiff] → <real plaintiff name>
 - [Defendant No. 1] → <real defendant name>
 - [Copyright-Work-Title] → <real work title>
@@ -46,7 +46,7 @@ Reader run: <YYYY-MM-DD HH:MM>
 - Case-number prefix: <CS (COMM) / CS (OS) / CS (IPD) / C.O. (Comm.IPD-TM) / C.O. (Comm.IPD-PAT) / Tr. P. / DOP>
 - Claim quantum / damages quantum: [Damages-Quantum-Placeholder]
 
-## Parties (privacy-firewalled)
+## Parties (using placeholder labels)
 - Plaintiff / Petitioner / Applicant: [Plaintiff]
   - Type: <copyright owner / exclusive licensee / registered trade mark proprietor / common-law mark user / patentee / exclusive patent licensee / registered design proprietor / aggrieved person>
   - Registration: [CIN-PLACEHOLDER / Plaintiff-Registration-PLACEHOLDER]
@@ -54,7 +54,7 @@ Reader run: <YYYY-MM-DD HH:MM>
 - Defendant No. 1 / Respondent No. 1: [Defendant No. 1]
 - Additional Defendants / Respondents / Director-joinder: [Defendant No. 2], [Defendant No. 3], ...
 
-## Nature of intellectual-property right (privacy-firewalled)
+## Nature of intellectual-property right (using placeholder labels)
 - Nature of right: <copyright in literary / dramatic / musical / artistic / cinematograph / sound-recording / software work; registered trade mark; unregistered mark relied upon for passing-off; granted patent; registered design>
 - Work title / mark / patent number / design number: [Copyright-Work-Title] / [Trade-Mark-Placeholder] / [Patent-No.-Placeholder] / [Design-Reg-No.-Placeholder]
 - For trade marks — class(es): [TM-Class-Placeholder]
@@ -98,9 +98,9 @@ Reader run: <YYYY-MM-DD HH:MM>
 ⚠️ If any required statute for the case-type is missing, the Reader STOPS and notifies the user to supply the missing PDF before continuing.
 ```
 
-## Privacy firewall (mandatory)
+## Placeholder convention (drafting aid, NOT a privacy control)
 
-Before writing `case-facts.md`, the Reader runs the substitution pass:
+When writing `case-facts.md`, the Reader records structural placeholder labels in the body and lists the corresponding values in the header mapping:
 
 - Every real plaintiff name → `[Plaintiff]`
 - Every real defendant name → `[Defendant No. 1]`, `[Defendant No. 2]`, ...
@@ -112,7 +112,7 @@ Before writing `case-facts.md`, the Reader runs the substitution pass:
 - Every real damages-quantum figure → `[Damages-Quantum-Placeholder]`
 - Every real authorised-signatory name → `[Authorised-Signatory-Placeholder]`
 
-The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**. The downstream agents (Format / Drafter / Verifier / Overseer) operate strictly on placeholder-substituted content. The Refiner re-substitutes real values into the final `.docx` strictly on the user's local machine.
+**Privacy reality:** These `[Placeholder]` labels are a drafting aid, **NOT** a privacy control. This plugin does not pseudonymise documents: the case documents you load, `case-config.md`, and `case-facts.md` (including its header mapping) are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. Downstream agents (Format / Drafter / Verifier / Refiner / Overseer) also read `case-facts.md` and `case-config.md`. If client confidentiality requires it, remove or mask client identifiers before loading documents into the case folder (you may optionally use the separate `pseudonymisation-gateway` repository by hand for that manual step).
 
 `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
 

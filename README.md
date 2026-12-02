@@ -23,7 +23,7 @@
 >
 > This software generates assistive drafts and suggestions only. Every legal claim, citation, statute reference, procedural step, deadline calculation, and ground of relief must be independently verified by a qualified human practitioner before filing, advising a client, or relying on the output. The publisher accepts no liability for outputs used without verification.
 
-> 🛡️ **Privacy primitive — Reader agent invokes the gateway:** This drafting plugin's **Reader agent** (the first agent in the 6-agent pipeline) calls [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) (MIT · wolfgang_rush) on the user's case folder BEFORE any cloud-LLM call. Real client names · government IDs · case numbers · phone numbers · currency amounts are replaced with placeholders (`[PERSON_1]` · `[AADHAAR_1]` · `[CASE_NO_1]` · etc.) in a session-scoped in-memory token map that never touches disk. Downstream agents (Format · Drafter · Verifier · Refiner) work entirely on the sanitized text. The **Overseer agent** (the final agent) calls `desanitize()` to restore real values in the final pleading before it reaches the file system. Cloud LLM vendors never see your client's real PII.
+> ⚠️ **Privacy notice — no automatic pseudonymisation:** Case documents, `case-config.md`, and `case-facts.md` (including its header mapping) are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. The `[Placeholder]` labels in `case-facts.md` are a **drafting aid**, NOT a privacy control. If client confidentiality requires removing or masking identifiers before any AI call, strip or redact them manually before loading documents into the case folder (for example, using the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand as an optional manual step).
 
 
 ## 🚀 Install — wolfgang_rush marketplace
@@ -37,7 +37,7 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 /plugin install indian-ip-drafting@wolfgang-rush
 ```
 
-**Via Claude Desktop:** see the [Installation](#installation) section below for the `.zip` upload flow.
+**Or install from a local clone:** see the [Installation](#installation) section below for Claude Code local plugin usage and prerequisites.
 
 ---
 
@@ -48,11 +48,11 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 1. [What this plugin does](#what-this-plugin-does)
 2. [Case-type skills (full inventory with statutory authority)](#case-type-skills-full-inventory-with-statutory-authority)
 3. [The 6-agent drafting pipeline (what each agent does)](#the-6-agent-drafting-pipeline)
-4. [Installation](#installation) — Claude Desktop application
+4. [Installation](#installation) — Claude Code plugin & prerequisites
 5. [Your first pleading — step-by-step walkthrough](#your-first-pleading--step-by-step-walkthrough)
 6. [The `case-config.md` file](#the-case-configmd-file)
 7. [Built-in compliance disciplines](#built-in-compliance-disciplines)
-8. [Privacy firewall — extra discipline for IP content](#privacy-firewall--extra-discipline-for-ip-content)
+8. [Placeholder convention and privacy notice for IP content](#placeholder-convention-and-privacy-notice-for-ip-content)
 9. [IPAB abolition — appellate-forum currency](#ipab-abolition--appellate-forum-currency)
 10. [Why MIT License](#why-mit-license)
 11. [Sibling plugins](#sibling-plugins)
@@ -69,16 +69,16 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 
 ## What this plugin does
 
-This plugin lets an Indian advocate, sitting inside the Claude Desktop application, point at a case folder on disk and obtain a complete intellectual-property litigation pleading in `.docx` form — Cause Title, Parties, Statutory Opening, Prelude, Facts, Grounds, Prayer, Verification, Affidavit-in-support, Index, List of Documents, and the accompanying applications (interim injunction under Order 39 Rules 1 and 2 CPC, John Doe / Ashok Kumar / Anton Piller search-and-seizure order, application for appointment of Local Commissioner under Order 26 Rules 9 and 10 CPC, application for ex-parte ad-interim relief, application for damages-rendition of accounts, application for delivery-up and destruction of infringing copies / dies / blocks / moulds) — formatted in the forum's idiom and the case-type-specific structure, sourced from a `case-config.md` file the user places in the case folder.
+This plugin lets an Indian advocate, working in Claude Code (or Gemini CLI), point at a case folder on disk and obtain a complete intellectual-property litigation pleading in `.docx` form — Cause Title, Parties, Statutory Opening, Prelude, Facts, Grounds, Prayer, Verification, Affidavit-in-support, Index, List of Documents, and the accompanying applications (interim injunction under Order 39 Rules 1 and 2 CPC, John Doe / Ashok Kumar / Anton Piller search-and-seizure order, application for appointment of Local Commissioner under Order 26 Rules 9 and 10 CPC, application for ex-parte ad-interim relief, application for damages-rendition of accounts, application for delivery-up and destruction of infringing copies / dies / blocks / moulds) — formatted in the forum's idiom and the case-type-specific structure, sourced from a `case-config.md` file the user places in the case folder.
 
 The pipeline is six agents running in sequence:
 
-1. **Reader** — extracts IP case-facts (parties, nature of right, registration particulars, date of creation / first publication / first use / registration / priority, infringement-mode allegations, prior-use evidence inventory, damages computation) from the case folder with a per-document audit log, and applies the **IP-specific privacy firewall** (every plaintiff name, every defendant name, every copyright-work title, every trade-mark, every patent number, every design registration number, every infringing-product description, and every damages-quantum figure substituted with structural placeholders before downstream AI processing; the placeholder → real-value mapping is stored locally on the user's machine only).
+1. **Reader** — extracts IP case-facts (parties, nature of right, registration particulars, date of creation / first publication / first use / registration / priority, infringement-mode allegations, prior-use evidence inventory, damages computation) from the case folder with a per-document audit log, and records structural `[Placeholder]` labels (for plaintiff/defendant names, copyright-work titles, trade marks, patent numbers, design registration numbers, infringing-product descriptions, and damages-quantum figures) in `case-facts.md` as a drafting aid (NOT a privacy control — case documents and `case-facts.md` are sent to the AI model you use, which sees real names, numbers, and figures).
 2. **Format** — loads the case-type skill template, reads the user's `case-config.md`, and pre-substitutes forum name (High Court Commercial Division / HC IP Division / District Court / Commercial Court) / case-number prefix (CS (COMM) / CS (OS) / CS (IPD) / C.O. (Comm.IPD-TM / Comm.IPD-PAT) / Tr. P. / DOP) / court-fee / statutory opening / limitation anchor into a `format-shell.md` ready for the Drafter.
 3. **Drafter** — writes the actual pleading. Cause Title in the correct forum nomenclature, Parties block, Statutory Opening invoking the operative section, Prelude, Facts as numbered narrative paragraphs with inline exhibit markers, Grounds with statutory anchors and document anchors, Prayer with case-type-specific reliefs (permanent injunction, damages or rendition of accounts, delivery-up of infringing copies / dies / blocks / moulds, declaration of validity / invalidity, rectification / revocation, costs), Verification, Affidavit-in-support, Index, List of Documents, and accompanying applications.
 4. **Verifier** — anti-hallucination firewall **plus** **IPAB-abolition currency check** (every reference to the erstwhile Intellectual Property Appellate Board flagged and re-routed to the High Court Intellectual Property Rights Division per Sections 12 to 14 of the Tribunals Reforms Act 2021) **plus** statutory-currency check (CrPC 1973 → BNSS 2023 for ancillary criminal-copyright references; IEA 1872 → BSA 2023 for evidence) **plus** Section 62 Copyright Act jurisdictional check **plus** Section 134 Trade Marks Act jurisdictional check **plus** Section 104 Patents Act jurisdictional check **plus** Section 22 Designs Act jurisdictional check **plus** Section 19 Copyright Act assignment-validity check (where assignment is in issue) **plus** Section 31 / 31D / 31A Copyright Act statutory-licence framework check (where relevant) **plus** Section 31B compulsory-licence framework for the disabled (where relevant) **plus** *American Cyanamid* / *Gujarat Bottling* three-limb test for interim injunction.
-5. **Refiner** — applies Verifier flags, polishes language to the formal Indian High Court / District Court register, enforces internal numbering and exhibit-cross-reference consistency, strips AI-style markers, and re-substitutes real party names, real work titles, real trade marks, real patent numbers, real design registration numbers, real infringing-product descriptions, and real damages figures into the final `.docx` (strictly on the user's local machine — the underlying AI never holds real values).
-6. **Overseer** — reads the polished draft with an opposing-counsel lens (defendant's counsel for a plaintiff pleading; plaintiff's counsel for a defendant pleading; respondent's counsel for a rectification / revocation applicant; petitioner's counsel for a respondent in rectification / revocation). Flags attackable prior-use defences in trade-mark suits, fair-dealing defences in copyright suits, *Bilski / Aerotel* and Section 3 Patents Act exclusions in patent suits, originality-vs-prior-art defences in design suits, the *Cadila Healthcare* triple-test challenges in passing-off, *Bajaj Auto v. TVS* discipline on patent interim injunctions, Anton Piller / Ashok Kumar over-breadth risk, Order 39 Rule 3 ex-parte affidavit defects, Order 39 Rule 3A six-month adjudication discipline, balance-of-convenience weaknesses, and the *Wander v. Antox* deference framework.
+5. **Refiner** — applies Verifier flags, polishes language to the formal Indian High Court / District Court register, enforces internal numbering and exhibit-cross-reference consistency, strips AI-style markers, and substitutes real party names, real work titles, real trade marks, real patent numbers, real design registration numbers, real infringing-product descriptions, and real damages figures from `case-facts.md` into `draft-v2.md` and `draft-v2.docx` during the AI drafting pass.
+6. **Overseer** — reads the polished draft with an opposing-counsel lens (defendant's counsel for a plaintiff pleading; plaintiff's counsel for a defendant pleading; respondent's counsel for a rectification / revocation applicant; petitioner's counsel for a respondent in rectification / revocation). Flags attackable prior-use defences in trade-mark suits, fair-dealing defences in copyright suits, *Bilski / Aerotel* and Section 3 Patents Act exclusions in patent suits, originality-vs-prior-art defences in design suits, the *Cadila Healthcare* triple-test challenges in passing-off, *Bajaj Auto v. TVS* discipline on patent interim injunctions, Anton Piller / Ashok Kumar over-breadth risk, Order 39 Rule 3 ex-parte affidavit defects, Order 39 Rule 3A 30-day adjudication discipline, balance-of-convenience weaknesses, and the *Wander v. Antox* deference framework.
 
 The output is what an advocate would put before the Hon'ble High Court IP Division / Commercial Division / District Court / Commercial Court for filing — **not a template. Not a checklist. A pleading** — ready for the advocate's review, professional verification, signature, court fee, and filing.
 
@@ -114,11 +114,11 @@ The plugin ships with ten case-type skills, each covering a distinct intellectua
 
 ### 7. `patent-revocation-application-draft`
 
-**Statutory authority:** Patents Act 1970 — Section 64 (revocation of a patent on grounds of want of novelty / want of inventive step / non-patentable subject matter under Section 3 / insufficient disclosure under Section 10(4) / wrongful obtainment / false suggestion / non-disclosure of foreign filings under Section 8 / non-working under Section 64(1)(m)); the **post-IPAB-abolition transition** under Sections 12 to 14 of the Tribunals Reforms Act 2021 — every reference to the IPAB as the revocation forum is **expressly displaced** by the transfer of jurisdiction to the High Court Intellectual Property Rights Division; Section 117G (transfer of pending IPAB proceedings to the High Court); the *Aloys Wobben v. Yogesh Mehra* (2014) 15 SCC 360 framework on choice of revocation forum (Section 64 application before HC IPD or counter-claim in a Section 104 patent infringement suit — not both). **Use case:** any person interested (including a competitor / a person whose business is affected by the patent / a Government party) applying for revocation of a granted patent. **Output:** complete revocation application with Cause Title in the High Court Intellectual Property Rights Division nomenclature (NOT IPAB nomenclature), Section 64 statutory opening with the specific sub-clauses invoked, full Facts paragraphs anchored to the granted patent + prior-art chart (Annexure with claim-construction + invalidity charts) + the applicant's standing as a person-interested, Grounds, Prayer for revocation of the patent / striking down of specified claims / costs, supporting affidavits and expert declarations.
+**Statutory authority:** Patents Act 1970 — Section 64 (revocation of a patent on grounds of want of novelty / want of inventive step / non-patentable subject matter under Section 3 / insufficient disclosure under Section 10(4) / wrongful obtainment / false suggestion / non-disclosure of foreign filings under Section 8 (Section 64(1)(m))); the **post-IPAB-abolition transition** under Sections 12 to 14 of the Tribunals Reforms Act 2021 — every reference to the IPAB as the revocation forum is **expressly displaced** by the transfer of jurisdiction to the High Court Intellectual Property Rights Division; Section 117G (transfer of pending IPAB proceedings to the High Court); the *Aloys Wobben v. Yogesh Mehra* (2014) 15 SCC 360 framework on choice of revocation forum (Section 64 application before HC IPD or counter-claim in a Section 104 patent infringement suit — not both). **Use case:** any person interested (including a competitor / a person whose business is affected by the patent / a Government party) applying for revocation of a granted patent. **Output:** complete revocation application with Cause Title in the High Court Intellectual Property Rights Division nomenclature (NOT IPAB nomenclature), Section 64 statutory opening with the specific sub-clauses invoked, full Facts paragraphs anchored to the granted patent + prior-art chart (Annexure with claim-construction + invalidity charts) + the applicant's standing as a person-interested, Grounds, Prayer for revocation of the patent / striking down of specified claims / costs, supporting affidavits and expert declarations.
 
 ### 8. `design-piracy-suit-draft`
 
-**Statutory authority:** Designs Act 2000 — Section 22 (piracy of registered design — civil remedies including injunction, damages up to ₹25,000 per design contravention not exceeding ₹50,000 in respect of any one design, recovery as damages or contract debt at the proprietor's option); Section 19 (cancellation of a registered design — typically pleaded by way of counter-claim and transferring the suit to the High Court under Section 22(4)); Section 2(d) (definition of design); Section 4 (prohibition of registration of certain designs); the *Bharat Glass Tube v. Gopal Glass Works* (2008) 10 SCC 657 framework on novelty and originality; the *Carlsberg Breweries v. Som Distilleries & Breweries Ltd.* (2018) 76 PTC 1 (DB Del) framework on composite suit for design piracy + passing off. **Use case:** registered-design proprietor suing for piracy of the registered design (applied to the same or similar article, fraudulently or obviously imitated). **Output:** complete plaint with Cause Title in District Court / High Court nomenclature (Section 22(4) transfers to High Court on counter-claim for cancellation), Section 22 read with Section 19 statutory opening, full Facts paragraphs anchored to date of design registration + registered features (visual appeal — shape / configuration / pattern / ornament / composition of lines or colours) + the infringing-article features + comparison chart (Annexure), Grounds, Prayer with permanent injunction + damages (subject to the Section 22(2) cap) or contract-debt recovery + delivery-up of infringing articles / dies / blocks / moulds + costs, accompanying interim-injunction application.
+**Statutory authority:** Designs Act 2000 — Section 22 (piracy of registered design — civil remedies including injunction, recovery as a contract debt capped at ₹25,000 per contravention not exceeding ₹50,000 in respect of any one design under Section 22(2)(a), OR uncapped suit for recovery of damages and injunction under Section 22(2)(b) at the proprietor's election); Section 19 (cancellation of a registered design — typically pleaded by way of counter-claim and transferring the suit to the High Court under Section 22(4)); Section 2(d) (definition of design); Section 4 (prohibition of registration of certain designs); the *Bharat Glass Tube v. Gopal Glass Works* (2008) 10 SCC 657 framework on novelty and originality; the *Carlsberg Breweries v. Som Distilleries & Breweries Ltd.* (2018) 76 PTC 1 (DB Del) framework on composite suit for design piracy + passing off. **Use case:** registered-design proprietor suing for piracy of the registered design (applied to the same or similar article, fraudulently or obviously imitated). **Output:** complete plaint with Cause Title in District Court / High Court nomenclature (Section 22(4) transfers to High Court on counter-claim for cancellation), Section 22 read with Section 19 statutory opening, full Facts paragraphs anchored to date of design registration + registered features (visual appeal — shape / configuration / pattern / ornament / composition of lines or colours) + the infringing-article features + comparison chart (Annexure), Grounds, Prayer with permanent injunction + uncapped damages under Section 22(2)(b) or contract-debt recovery (subject to the Section 22(2)(a) cap) + delivery-up of infringing articles / dies / blocks / moulds + costs, accompanying interim-injunction application.
 
 ### 9. `john-doe-anton-piller-order-application-draft`
 
@@ -130,7 +130,7 @@ The plugin ships with ten case-type skills, each covering a distinct intellectua
 
 ### Shared infrastructure skills
 
-- **`_drafting_common`** — anti-pollution rules, IP-specific privacy firewall (plaintiff / defendant / work title / trade mark / patent / design / damages substitution), AI-style-marker blacklist, citation discipline, **statutory currency rules** (CrPC 1973 → BNSS 2023 for criminal-copyright references; IEA 1872 → BSA 2023 for evidence; Companies Act 1956 → 2013 transitions), **IPAB-abolition currency rule** (every IPAB reference flagged and re-routed to HC IP Division per Tribunals Reforms Act 2021), **Copyright firewall** (Moral Rights and Reversionary Interests encoded by Section 19 Copyright Act 1957 alone — no proprietary clause-prose), **Limitation Act 1963 Article map** for IP actions, **Section 62 Copyright Act / Section 134 Trade Marks Act / Section 104 Patents Act / Section 22 Designs Act jurisdictional rules**, **Commercial Courts Act 2015** mandatory-mediation pre-institution rule (post-*Patil Automation v. Rakheja Engineers* (2022) 10 SCC 1 — pre-institution mediation under Section 12A is **mandatory** for commercial suits not contemplating urgent interim relief; IP suits typically contemplate urgent interim relief and are accordingly exempt — the Verifier flags any IP plaint that fails to plead urgent interim relief expressly).
+- **`_drafting_common`** — anti-pollution rules, `[Placeholder]` drafting convention (drafting aid only, NOT a privacy control), AI-style-marker blacklist, citation discipline, **statutory currency rules** (CrPC 1973 → BNSS 2023 for criminal-copyright references; IEA 1872 → BSA 2023 for evidence; Companies Act 1956 → 2013 transitions), **IPAB-abolition currency rule** (every IPAB reference flagged and re-routed to HC IP Division per Tribunals Reforms Act 2021), **Copyright firewall** (Moral Rights and Reversionary Interests encoded by Section 19 Copyright Act 1957 alone — no proprietary clause-prose), **Limitation Act 1963 Article map** for IP actions, **Section 62 Copyright Act / Section 134 Trade Marks Act / Section 104 Patents Act / Section 22 Designs Act jurisdictional rules**, **Commercial Courts Act 2015** mandatory-mediation pre-institution rule (post-*Patil Automation v. Rakheja Engineers* (2022) 10 SCC 1 — pre-institution mediation under Section 12A is **mandatory** for commercial suits not contemplating urgent interim relief; IP suits typically contemplate urgent interim relief and are accordingly exempt — the Verifier flags any IP plaint that fails to plead urgent interim relief expressly).
 - **`_ip_drafting_base`** — universal Indian intellectual-property pleading skeleton (Cause Title, Parties block, Statutory Opening, Prelude, Facts, Grounds, Prayer, Verification, Affidavit-in-support, Index, List of Documents, accompanying applications including Order 39 interim injunction and John Doe / Anton Piller order applications).
 
 ---
@@ -139,38 +139,46 @@ The plugin ships with ten case-type skills, each covering a distinct intellectua
 
 | Agent | What it reads | What it writes | Key IP-domain specialisation |
 |---|---|---|---|
-| **`reader`** | Every file in the case folder + the case-type skill's expected exhibits list | `case-facts.md` with per-document audit log + privacy-firewalled placeholder mapping in the header | Privacy firewall — substitutes plaintiff names + defendant names + copyright-work titles + trade marks + patent numbers + design registration numbers + infringing-product descriptions + damages figures before downstream AI processing; mapping stored locally only |
+| **`reader`** | Every file in the case folder + the case-type skill's expected exhibits list | `case-facts.md` with per-document audit log + `[Placeholder]` mapping in the header | Extracts IP facts and structures `[Placeholder]` drafting-aid labels (NOT a privacy control — case documents and `case-facts.md` are sent to the AI model, which sees real names, numbers, and figures) |
 | **`format`** | `case-facts.md` + `case-config.md` + case-type SKILL.md + `_ip_drafting_base` | `format-shell.md` with forum / case-number-prefix / court-fee / statutory-opening / limitation-anchor pre-substituted | Resolves High Court Commercial Division vs HC IP Division vs District Court vs Commercial Court nomenclature for the Cause Title; resolves Section 62 / Section 134 / Section 104 / Section 22 jurisdictional anchor |
 | **`drafter`** | `case-facts.md` + `format-shell.md` + case-type SKILL.md + `_ip_drafting_base` + law PDFs | `draft-v1.md` + `draft-v1.docx` | Writes Cause Title + Parties + Statutory Opening + Prelude + Facts (with inline exhibit markers) + Grounds + Prayer + Verification + Affidavit + Index + List of Documents + accompanying applications (interim injunction + John Doe / Anton Piller where applicable) |
 | **`verifier`** | `draft-v1.md` + `case-facts.md` + `case-config.md` + law PDFs | `verification-report.md` | Anti-hallucination + **IPAB-abolition currency** (every IPAB reference flagged) + statutory currency (CrPC → BNSS / IEA → BSA / Companies Act 1956 → 2013) + Section 62 / 134 / 104 / 22 jurisdictional anchor + Section 19 Copyright Act assignment-validity (where in issue) + *American Cyanamid* / *Gujarat Bottling* three-limb interim-injunction discipline + *Bajaj Auto* / *F. Hoffmann-La Roche* patent-injunction discipline + Section 3 Patents Act non-patentable-subject-matter check (in revocation pleadings) + Section 9 / 11 / 12 Trade Marks Act absolute / relative grounds for refusal (in rectification pleadings) + Section 4 Designs Act non-registrability (in design suits) + **Copyright firewall** (no proprietary Moral Rights / Reversionary Interests clause-prose — statutory rewrite under Section 19 only) |
-| **`refiner`** | `draft-v1.md` + `verification-report.md` + `case-config.md` + `case-facts.md` | `draft-v2.md` + `draft-v2.docx` | Polish to Indian High Court / District Court / Commercial Court formal register + internal numbering / cross-reference / exhibit-marker consistency + privacy-firewall reversal (real values re-substituted from local mapping into final `.docx`) |
-| **`overseer`** | `draft-v2.docx` + `case-facts.md` + `case-config.md` | `opposing-notes.md` + `final-draft.docx` | Opposing-counsel critique — prior-use defences (Section 34 Trade Marks Act), Section 52 fair-dealing defences (Copyright), Section 3 Patents Act exclusions and Section 107A Bolar / parallel-import defences, *Cadila Healthcare* triple-test attacks on passing-off, prior-art attacks on designs, Anton Piller / Ashok Kumar over-breadth, Order 39 Rule 3 ex-parte affidavit defects, Order 39 Rule 3A six-month discipline, *Wander v. Antox* appellate-deference framework |
+| **`refiner`** | `draft-v1.md` + `verification-report.md` + `case-config.md` + `case-facts.md` | `draft-v2.md` + `draft-v2.docx` | Polish to Indian High Court / District Court / Commercial Court formal register + internal numbering / cross-reference / exhibit-marker consistency + substitutes real values from `case-facts.md` into `draft-v2.md` and `draft-v2.docx` |
+| **`overseer`** | `draft-v2.docx` + `case-facts.md` + `case-config.md` | `opposing-notes.md` + `final-draft.docx` | Opposing-counsel critique — prior-use defences (Section 34 Trade Marks Act), Section 52 fair-dealing defences (Copyright), Section 3 Patents Act exclusions and Section 107A Bolar / parallel-import defences, *Cadila Healthcare* triple-test attacks on passing-off, prior-art attacks on designs, Anton Piller / Ashok Kumar over-breadth, Order 39 Rule 3 ex-parte affidavit defects, Order 39 Rule 3A 30-day discipline, *Wander v. Antox* appellate-deference framework |
 
 ---
 
 ## Installation
 
-This is a Claude-compatible plugin in the Anthropic plugin format, designed to run inside the **Claude Desktop application** (available at <https://claude.ai/download>). The plugin folder location depends on your operating system:
+This repository ships as a **Claude Code plugin** (`.claude-plugin/plugin.json`).
 
-| Operating system | Plugin folder path |
-|---|---|
-| **macOS** | `~/Library/Application Support/Claude/plugins/` |
-| **Linux** | `~/.config/Claude/plugins/` |
-
-Clone the plugin into that folder:
+### 1. Install the plugin in Claude Code
 
 ```bash
-# macOS / Linux
-mkdir -p ~/Library/Application\ Support/Claude/plugins   # adjust per OS table
-cd ~/Library/Application\ Support/Claude/plugins
-git clone https://github.com/Wolfgangrush/indian-ip-drafting.git indian-ip-drafting
+/plugin marketplace add Wolfgangrush/wolfgang-rush-marketplace
+/plugin install indian-ip-drafting@wolfgang-rush
 ```
 
-Restart the Claude Desktop application. The plugin is auto-discovered on the next session start.
+Or, to run directly from a local git clone:
 
-### Anthropic Plugin Marketplace (when available)
+```bash
+git clone https://github.com/Wolfgangrush/indian-ip-drafting.git
+claude --plugin-dir ./indian-ip-drafting
+```
 
-When the plugin lands on the Anthropic Plugin Marketplace, you will be able to install it from inside the application's plugin browser without `git`. Until then, the manual clone steps above are canonical.
+### 2. Install runtime prerequisites (required for `.docx` output)
+
+The output-pairing helper (`skills/_ip_drafting_base/pair_md_to_docx.sh`) requires **`pandoc`**, **`python3`**, and **`python-docx`**:
+
+```bash
+# macOS (Homebrew)
+brew install pandoc
+pip install -r requirements.txt
+
+# Ubuntu / Debian
+sudo apt install pandoc python3-pip
+pip install -r requirements.txt
+```
 
 ### Verifying the install
 
@@ -233,7 +241,7 @@ date_of_registration: "[Date-of-Registration-Placeholder]"
 last_renewal_date: "[Renewal-Date-Placeholder]"
 infringement_mode: "use_of_deceptively_similar_mark_in_respect_of_identical_goods"
 jurisdiction_anchor: "Section 134(2) Trade Marks Act 1999 — plaintiff carries on business at New Delhi"
-limitation_article: "Article 75"
+limitation_article: "Article 113 (read with Section 22)"
 limitation_anchor_date: "[Date-of-Knowledge-of-Infringement-Placeholder]"
 limitation_filing_date: "[Date-of-Filing-Placeholder]"
 urgent_interim_relief_pleaded: true     # Section 12A Commercial Courts Act exemption
@@ -252,13 +260,13 @@ parties:
 
 ### Step 3 — invoke the plugin
 
-Open Claude Desktop, navigate to the case folder, and type:
+Open Claude Code in the case folder and type:
 
 > *draft trade mark infringement suit*
 
 The pipeline runs:
 
-1. **Reader** reads every PDF in `inputs/`, builds `case-facts.md` with privacy-firewalled placeholder mapping, validates that all required statutes are in `laws/`.
+1. **Reader** reads every PDF in `inputs/`, builds `case-facts.md` with `[Placeholder]` drafting-aid labels (NOT a privacy control), validates that all required statutes are in `laws/`.
 2. **Format** loads the `trademark-infringement-suit-draft` skill, reads `case-config.md`, builds `format-shell.md`.
 3. **Drafter** writes `draft-v1.md` and `draft-v1.docx`.
 4. **Verifier** reads `draft-v1.md` against `case-facts.md`, writes `verification-report.md`.
@@ -306,7 +314,7 @@ The Verifier enforces several disciplines mandatory in Indian intellectual-prope
 - **Commercial Courts Act 2015 — Section 12A mandatory pre-institution mediation** — every commercial suit not contemplating urgent interim relief must undergo pre-institution mediation under Section 12A read with the *Patil Automation v. Rakheja Engineers* (2022) 10 SCC 1 framework. IP suits typically contemplate urgent interim relief and are accordingly exempt — the Verifier flags any IP plaint that fails to plead urgent interim relief expressly in the body and the prayer.
 - **Order 39 Rule 3 / Rule 3A discipline** — every ex-parte interim order requires reasons recorded in writing and is to be disposed of within 30 days of the application (the *Morgan Stanley Mutual Fund v. Kartick Das* (1994) 4 SCC 225 framework on ex-parte injunctions). The Verifier flags any application that fails to plead the why-notice-would-defeat-the-purpose case.
 - **American Cyanamid / Gujarat Bottling three-limb test** — every interim-injunction application must plead, with particulars, (i) prima facie case, (ii) balance of convenience, (iii) irreparable injury. The *Wander v. Antox* discipline on appellate deference is noted in the *Overseer*'s checklist.
-- **Limitation Act 1963 discipline** — applicable Article per case-type: Article 75 for trade-mark infringement / passing-off (3 years from date of knowledge / each continuing act); Article 113 for copyright infringement (3 years residual); Article 113 for patent infringement (3 years residual / each continuing infringement); Article 113 for design piracy (3 years residual).
+- **Limitation Act 1963 discipline** — applicable Article per case-type: Article 113 read with Section 22 for trade-mark infringement / passing-off (3 years; fresh period of limitation for each continuing act); Article 88 (compensation for infringing copyright or exclusive privilege) / Article 113 (residual) read with Section 22 for copyright infringement (3 years); Article 113 read with Section 22 for patent infringement (3 years residual / continuing infringement); Article 113 read with Section 22 for design piracy (3 years residual).
 - **Section 19 Copyright Act assignment-validity** — wherever an assignment of copyright is in issue, the Verifier checks that the assignment is (a) in writing, (b) signed by the assignor, (c) identifies the work, (d) specifies the rights assigned, (e) specifies the duration, (f) specifies the territorial extent, and (g) (per the 2012 amendment) does not contravene the second proviso to Section 19(3) on the share of royalties due to the author.
 - **Section 3 Patents Act non-patentable subject matter** — in any revocation pleading or fairness-of-grant ground, the Verifier checks the Section 3 clauses pleaded with particularity (Section 3(d) on incremental innovation post-*Novartis v. Union of India* (2013) 6 SCC 1 / Section 3(k) on computer programs per se / Section 3(b) on morality / etc.).
 - **Statutory-currency discipline** — Section 200 CrPC references converted to Section 223 BNSS for any ancillary copyright criminal complaint references; Section 65B IEA references converted to Section 63 BSA for digital-evidence pleadings; Companies Act 1956 references converted to Companies Act 2013 for corporate-party pleadings.
@@ -314,17 +322,15 @@ The Verifier enforces several disciplines mandatory in Indian intellectual-prope
 
 ---
 
-## Privacy firewall — extra discipline for IP content
+## Placeholder convention and privacy notice for IP content
 
-Intellectual-property pleadings contain some of the most commercially sensitive material an advocate handles — registered trade marks (often the proprietor's brand identity), copyright work titles (often unpublished or commercially sensitive), patent numbers and the proprietary technology that the claims describe, design registration numbers (often the look-and-feel of products in pipeline), infringing-product descriptions (often involving photographs of the defendant's wares), damages computations (often involving the plaintiff's revenue / profit data), market-survey reports, cease-and-desist correspondence. The plugin's privacy discipline is therefore stricter than the generic discipline of sibling plugins:
+Intellectual-property pleadings contain some of the most commercially sensitive material an advocate handles — registered trade marks (often the proprietor's brand identity), copyright work titles (often unpublished or commercially sensitive), patent numbers and the proprietary technology that the claims describe, design registration numbers (often the look-and-feel of products in pipeline), infringing-product descriptions (often involving photographs of the defendant's wares), damages computations (often involving the plaintiff's revenue / profit data), market-survey reports, cease-and-desist correspondence. Users must note how data flows in this pipeline:
 
-1. **Reader** substitutes every plaintiff name, every defendant name, every copyright-work title, every trade mark, every patent number, every design registration number, every infringing-product description, and every damages-quantum figure with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw trade marks, raw patent numbers, raw design numbers, or raw damages figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
+1. **No automatic pseudonymisation:** Case documents loaded into the case folder, `case-config.md`, and `case-facts.md` (including its header mapping) are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures.
+2. **Drafting aid, not a privacy control:** The `[Placeholder]` labels in `case-facts.md` (such as `[Plaintiff]`, `[Defendant No. 1]`, `[Trade-Mark-Placeholder]`, `[Patent-No.-Placeholder]`, `[Design-Reg-No.-Placeholder]`) are a **drafting aid**, NOT a privacy control — every downstream agent (`Format`, `Drafter`, `Verifier`, `Refiner`, `Overseer`) reads `case-facts.md` and `case-config.md`.
+3. **Manual pre-redaction if confidentiality requires it:** If client confidentiality requires removing or masking client identifiers before AI processing, remove or mask them before loading documents into the case folder. You may optionally use the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand for this manual pre-processing step.
+4. **Refiner** substitutes real values from `case-facts.md` into `draft-v2.md` and `draft-v2.docx` during the AI drafting pass.
 5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
-
-The user can verify the firewall by inspecting `case-facts.md` after the Reader runs — every party name appears as `[Plaintiff]` / `[Defendant No. 1]`, every trade mark as `[Trade-Mark-Placeholder]`, every patent number as `[Patent-No.-Placeholder]`, every design number as `[Design-Reg-No.-Placeholder]`. The mapping is in the header of the same file.
 
 ---
 
@@ -379,9 +385,9 @@ Each plugin can be installed independently, each plugin's Rule 36 firewall is na
 
 Indian intellectual-property practice has, in the post-IPAB-abolition era (post-2021), undergone a substantial procedural restructuring. The appellate forum for rectification of the Trade Mark Register, for revocation of patents, for appeals from orders of the Registrar of Copyright and the Controller of Patents, has shifted from a specialised tribunal to the High Court Intellectual Property Rights Division. The Delhi High Court IPD Rules 2022 are in force; the Madras High Court IPD Rules are in force; the Calcutta High Court has notified an IP roster; the Bombay High Court has an IP roster in operation. The pleading conventions have shifted accordingly, and the practising IP advocate now negotiates between (a) the High Court Commercial Division, (b) the High Court Intellectual Property Rights Division, (c) the District Court of competent pecuniary jurisdiction, and (d) the Commercial Court under the Commercial Courts Act 2015 (and the Section 12A pre-institution mediation regime as clarified by *Patil Automation*).
 
-There is, as at the date of this release, no open-source pleading-drafting infrastructure for the Indian IP practitioner. Practising advocates piece together pleadings from their own past drafts, from senior advocates' templates, from the various textbook precedent collections (Narayanan, Iyengar, Ananth Padmanabhan, the *Sarkar / Tewari / Cornish / Bently & Sherman* commentary lineages), and from such precedent volumes as the publishers issue from time to time. The result is uneven quality, uneven compliance with the post-IPAB-abolition transition, uneven discipline on the procedural traps (Section 12A mediation exemption pleading / Order 39 Rule 3 ex-parte affidavit / Order 39 Rule 3A six-month timeline / *Bajaj Auto* day-to-day discipline in patent matters), and routine omissions that opposing counsel exploit.
+There is, as at the date of this release, no open-source pleading-drafting infrastructure for the Indian IP practitioner. Practising advocates piece together pleadings from their own past drafts, from senior advocates' templates, from the various textbook precedent collections (Narayanan, Iyengar, Ananth Padmanabhan, the *Sarkar / Tewari / Cornish / Bently & Sherman* commentary lineages), and from such precedent volumes as the publishers issue from time to time. The result is uneven quality, uneven compliance with the post-IPAB-abolition transition, uneven discipline on the procedural traps (Section 12A mediation exemption pleading / Order 39 Rule 3 ex-parte affidavit / Order 39 Rule 3A 30-day timeline / *Bajaj Auto* day-to-day discipline in patent matters), and routine omissions that opposing counsel exploit.
 
-A plugin that codifies the post-IPAB procedural skeletons + the IPD-Rules nomenclature + the Anton Piller / John Doe doctrine + the *American Cyanamid* / *Gujarat Bottling* three-limb test + the *Cadila Healthcare* triple-test + the Verifier-side discipline + the privacy firewall is the first piece of infrastructure that the Indian IP practice has had — the second piece is community contribution from advocates who practise regularly before the Delhi / Madras / Calcutta / Bombay HC IP Divisions and who deepen the bench-specific Practice Directions discipline.
+A plugin that codifies the post-IPAB procedural skeletons + the IPD-Rules nomenclature + the Anton Piller / John Doe doctrine + the *American Cyanamid* / *Gujarat Bottling* three-limb test + the *Cadila Healthcare* triple-test + the Verifier-side discipline is the first piece of infrastructure that the Indian IP practice has had — the second piece is community contribution from advocates who practise regularly before the Delhi / Madras / Calcutta / Bombay HC IP Divisions and who deepen the bench-specific Practice Directions discipline.
 
 Foreign legal-AI tools cannot fill this gap. The procedural conventions are jurisdiction-specific; the statutory framework is Indian Copyright Act 1957 / Trade Marks Act 1999 / Patents Act 1970 / Designs Act 2000 / Tribunals Reforms Act 2021 which no foreign training data has indexed at depth; the formatting requirements at the Registry counter of the Delhi HC IPD / Madras HC IPD / a District Court Commercial Division are matters of bench practice that no foreign tool has encountered.
 
@@ -391,7 +397,7 @@ This plugin opens that door.
 
 ## Roadmap
 
-- [x] **v0.1.0-alpha (current)** — universal IP-pleading skeleton + 10 case-type skills + 6-agent pipeline + privacy firewall + Verifier disciplines + IPAB-abolition currency + Copyright firewall + 0 bench-specific exemplars
+- [x] **v0.1.0-alpha (current)** — universal IP-pleading skeleton + 10 case-type skills + 6-agent pipeline + placeholder convention + Verifier disciplines + IPAB-abolition currency + Copyright firewall + 0 bench-specific exemplars
 - [ ] **v0.1.x** — bug fixes, quality-gate iteration, language-register polish, formatting refinements driven by user feedback
 - [ ] **v0.x onward** — bench-specific Practice Direction calibration deepening per Delhi HC IPD / Madras HC IPD / Calcutta HC / Bombay HC roster, additional case-type skills (geographical-indications litigation under the GI Act 1999 / Section 31 statutory licensing under the Copyright Act / compulsory-licensing under Section 84 Patents Act / Section 91 Patents Act parallel-litigation / suit for restoration of a lapsed patent under Section 60 Patents Act), and procedural-rule updates as they arrive
 - [ ] **v1.0.0** — stable release after community-validated formatting and field-testing

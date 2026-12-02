@@ -230,7 +230,7 @@ All rectification (Section 57 TMA) and revocation (Section 64 PA) pleadings carr
 - Specific Relief Act 1963 (Sections 36 to 42 — perpetual injunction)
 - Bharatiya Nagarik Suraksha Sanhita 2023 (Section 223 — ancillary criminal-copyright references)
 - Bharatiya Sakshya Adhiniyam 2023 (Sections 63 — electronic evidence; 132 — advocate-client privilege)
-- Limitation Act 1963 (Schedule I — Article 75 / Article 113)
+- Limitation Act 1963 (Schedule I — Article 88 / Article 113 read with Section 22)
 - Indian Contract Act 1872 (Sections 124 — 147 on indemnity, guarantee, surety where ancillary)
 - Information Technology Act 2000 (Sections 79 — intermediary safe harbour, where digital infringement)
 - Companies Act 2013 (where corporate-defendant directorial joinder)
@@ -287,6 +287,6 @@ INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markd
 
 ### Pipeline-optionality (advocate-cost discipline)
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory, and Stages 4 and 6 are OPTIONAL QC layers (~280K tokens through Stage 3 vs ~600K tokens for all 6 stages). However, because Stages 1–3 operate on `[Placeholder]` drafting-aid labels from `case-facts.md`, `draft-v1.docx` still contains unresolved placeholders and is **not** filing-ready upon exiting at Stage 3 alone. Before filing, either run Stage 5 (**Refiner**) to substitute real values from `case-facts.md` into `draft-v2.docx` (and polish the draft), or replace all remaining `[Placeholder]` labels manually during advocate review.
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to proceed to Stage 4/5/6 or substitute the remaining placeholders manually.

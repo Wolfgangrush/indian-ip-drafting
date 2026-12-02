@@ -28,13 +28,17 @@ Each Gemini command reads its canonical spec from `agents/<name>/<name>.md` via 
 
 ## Install — 4 steps
 
-### Step 1 — Install Gemini CLI
+### Step 1 — Install Gemini CLI and `.docx` prerequisites
 
-Requires Node.js 20+ ([download](https://nodejs.org/)).
+Requires Node.js 20+ ([download](https://nodejs.org/)), plus `pandoc`, `python3`, and `python-docx` for `.docx` output via `skills/_ip_drafting_base/pair_md_to_docx.sh`:
 
 ```bash
 npm install -g @google/gemini-cli
 gemini --version
+
+# .docx conversion prerequisites (macOS / Linux)
+brew install pandoc          # or: sudo apt install pandoc python3-pip
+pip install -r requirements.txt
 ```
 
 ### Step 2 — Set your API key
@@ -84,8 +88,9 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 ## Privacy
 
+- **No automatic pseudonymisation:** Case documents you load, `case-config.md`, and `case-facts.md` (including its header mapping) are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. The `[Placeholder]` labels in `case-facts.md` are a **drafting aid**, NOT a privacy control.
+- **Mask identifiers beforehand if needed:** If client confidentiality requires it, remove or mask client identifiers before loading documents into the case folder (you may optionally use the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand as a manual pre-processing step).
 - ✅ **Gemini paid tier** → templates, study, public-record / consented matters
-- ✅ **Local Ollama** (via parent `ailawfirm-india` CLI) → real client matters under BCI Rule 17
 - ❌ **Gemini free tier** → never for client work
 - ❌ **Any cloud LLM** for client data without consent + DPA → breach of BCI Rule 17 + Advocates Act §35
 
@@ -95,7 +100,7 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 **Forum:** Commercial Division / HC Intellectual Property Rights Division — Delhi · Madras · Calcutta · Bombay (post-IPAB-abolition under Tribunals Reforms Act 2021)
 
-**Case types covered:** Patent infringement · Trademark infringement · Copyright infringement · Design infringement · Passing off · Geographical Indications · Trade secrets · Section 124 Trade Marks Act · Section 64 Patents Act
+**Case types covered:** Copyright infringement suit (`copyright-infringement-suit-draft`) · Copyright fair-dealing defence (`copyright-fair-dealing-defence-draft`) · Trade mark infringement suit (`trademark-infringement-suit-draft`) · Passing-off suit (`passing-off-suit-draft`) · Trade mark rectification application (`trademark-rectification-application-draft`) · Patent infringement suit (`patent-infringement-suit-draft`) · Patent revocation application (`patent-revocation-application-draft`) · Design piracy suit (`design-piracy-suit-draft`) · John Doe / Ashok Kumar / Anton Piller order application (`john-doe-anton-piller-order-application-draft`) · Interim injunction application in IP suit (`interim-injunction-application-ip-draft`)
 
 ---
 

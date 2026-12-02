@@ -1,19 +1,19 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 intellectual-property litigation drafting skills. Holds the anti-pollution rules, the IP privacy firewall protocol (plaintiff / defendant names, copyright-work titles, trade marks, patent numbers, design registration numbers, infringing-product descriptions, damages-quantum figures substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, statutory currency rules (Copyright Act 1957 / Trade Marks Act 1999 / Patents Act 1970 (as amended) / Designs Act 2000 / Tribunals Reforms Act 2021 / Commercial Courts Act 2015 / CPC Order 39 / BNSS 2023 / BSA 2023), the IPAB-abolition currency rule (every IPAB reference re-routed to HC IP Division), the Copyright firewall (Moral Rights / Reversionary Interests statutory-only rewrite under Section 19 Copyright Act 1957), the Section 12A Commercial Courts Act mandatory pre-institution mediation / urgent-interim-relief exemption rule, the Section 62 Copyright Act / Section 134 Trade Marks Act / Section 104 Patents Act / Section 22 Designs Act jurisdictional rules, the Limitation Act 1963 Article map for IP actions, and the American Cyanamid / Gujarat Bottling three-limb interim-injunction framework. NOT invoked directly — referenced from every case-type skill in this plugin.
+description: Shared reference for all 10 intellectual-property litigation drafting skills. Holds the anti-pollution rules, the `[Placeholder]` drafting-aid convention (NOT a privacy control — case documents and `case-facts.md` are sent to the AI model, which sees real names, numbers, and figures), the AI-style-marker blacklist, citation discipline, statutory currency rules (Copyright Act 1957 / Trade Marks Act 1999 / Patents Act 1970 (as amended) / Designs Act 2000 / Tribunals Reforms Act 2021 / Commercial Courts Act 2015 / CPC Order 39 / BNSS 2023 / BSA 2023), the IPAB-abolition currency rule (every IPAB reference re-routed to HC IP Division), the Copyright firewall (Moral Rights / Reversionary Interests statutory-only rewrite under Section 19 Copyright Act 1957), the Section 12A Commercial Courts Act mandatory pre-institution mediation / urgent-interim-relief exemption rule, the Section 62 Copyright Act / Section 134 Trade Marks Act / Section 104 Patents Act / Section 22 Designs Act jurisdictional rules, the Limitation Act 1963 Article map for IP actions, and the American Cyanamid / Gujarat Bottling three-limb interim-injunction framework. NOT invoked directly — referenced from every case-type skill in this plugin.
 allowed-tools: Read
 ---
 
 # `_drafting_common` — shared IP drafting infrastructure
 
-## Privacy firewall
+## Placeholder convention and privacy notice
 
-Intellectual-property pleadings routinely contain highly sensitive material — registered trade marks (the proprietor's brand identity), copyright work titles (often unpublished commercial works), patent numbers and the proprietary technology described in the claims, design registration numbers, infringing-product descriptions, damages computations (with the plaintiff's revenue / profit data), market-survey reports, cease-and-desist correspondence. The plugin's privacy discipline:
+Intellectual-property pleadings routinely contain highly sensitive material — registered trade marks (the proprietor's brand identity), copyright work titles (often unpublished commercial works), patent numbers and the proprietary technology described in the claims, design registration numbers, infringing-product descriptions, damages computations (with the plaintiff's revenue / profit data), market-survey reports, cease-and-desist correspondence. Users must note how the pipeline handles this data:
 
-1. **Reader** substitutes every plaintiff name, every defendant name, every copyright-work title, every trade mark, every patent number, every design registration number, every infringing-product description, and every damages-quantum figure with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw trade marks, raw patent numbers, raw design numbers, or raw damages figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
+1. **No automatic pseudonymisation:** Case documents loaded into the case folder, `case-config.md`, and `case-facts.md` (including its header mapping) are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures.
+2. **Drafting aid, not a privacy control:** The `[Placeholder]` labels in `case-facts.md` (plaintiff/defendant names, copyright-work titles, trade marks, patent numbers, design registration numbers, infringing-product descriptions, damages-quantum figures) are a **drafting aid**, NOT a privacy control — every downstream agent (`Format`, `Drafter`, `Verifier`, `Refiner`, `Overseer`) reads `case-facts.md` and `case-config.md`.
+3. **Manual pre-redaction if confidentiality requires it:** Remove or mask client identifiers before loading documents if confidentiality requires it. The separate `pseudonymisation-gateway` repository can be used by hand for that, as an optional manual step.
+4. **Refiner** substitutes real values from `case-facts.md` into `draft-v2.md` and `draft-v2.docx` during the AI drafting pass.
 5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
 
 ## AI-style-marker blacklist
@@ -147,10 +147,10 @@ The *Wander v. Antox* 1990 Supp SCC 727 framework on appellate deference is note
 
 | Case-type | Article | Period |
 |---|---|---|
-| Trade mark infringement / passing-off | Article 75 | 3 years from each continuing infringement / from date of knowledge |
-| Copyright infringement | Article 113 (residual) | 3 years from date of infringement (each continuing act is a fresh cause) |
-| Patent infringement | Article 113 (residual) | 3 years from date of infringement (each continuing act is a fresh cause) |
-| Design piracy | Article 113 (residual) | 3 years from date of infringement (each continuing act is a fresh cause) |
+| Trade mark infringement / passing-off | Article 113 (read with Section 22) | 3 years from accrual / fresh period for each continuing infringement or passing-off |
+| Copyright infringement | Article 88 (compensation) / Article 113 (residual) read with Section 22 | 3 years from date of infringement (each continuing act is a fresh cause) |
+| Patent infringement | Article 113 (read with Section 22) | 3 years from date of infringement (each continuing act is a fresh cause) |
+| Design piracy | Article 113 (read with Section 22) | 3 years from date of infringement (each continuing act is a fresh cause) |
 | Rectification of trade mark under Section 57 TMA | no fixed limitation | continuing obligation of the Register; standing as aggrieved person |
 | Revocation of patent under Section 64 PA | no fixed limitation | continuing obligation; standing as person interested |
 | Suit for damages on a final injunction order | Article 113 | 3 years from date of decree |
@@ -216,9 +216,9 @@ INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markd
 
 ### Pipeline-optionality (advocate-cost discipline)
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory, and Stages 4 and 6 are OPTIONAL QC layers (~280K tokens through Stage 3 vs ~600K tokens for all 6 stages). However, because Stages 1–3 operate on `[Placeholder]` drafting-aid labels from `case-facts.md`, `draft-v1.docx` still contains unresolved placeholders and is **not** filing-ready upon exiting at Stage 3 alone. Before filing, either run Stage 5 (**Refiner**) to substitute real values from `case-facts.md` into `draft-v2.docx` (and polish the draft), or replace all remaining `[Placeholder]` labels manually during advocate review.
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to proceed to Stage 4/5/6 or substitute the remaining placeholders manually.
 
 
 ---

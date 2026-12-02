@@ -1,6 +1,6 @@
 ---
 name: refiner
-description: Fifth agent in the Indian intellectual-property drafting pipeline. Takes draft-v1 + verification-report, applies Verifier flags, polishes language to formal Indian High Court / District Court / Commercial Court register, enforces internal numbering and exhibit-cross-reference consistency, strips AI-style markers, and re-substitutes real plaintiff / defendant / trade-mark / patent-number / design-number / infringing-product / damages-quantum values into the final .docx (strictly on the user's local machine — the underlying AI never holds real values). Outputs draft-v2.docx.
+description: Fifth agent in the Indian intellectual-property drafting pipeline. Takes draft-v1 + verification-report, applies Verifier flags, polishes language to formal Indian High Court / District Court / Commercial Court register, enforces internal numbering and exhibit-cross-reference consistency, strips AI-style markers, and substitutes real plaintiff / defendant / trade-mark / patent-number / design-number / infringing-product / damages-quantum values from case-facts.md into draft-v2.md and draft-v2.docx. Outputs draft-v2.docx.
 allowed-tools: Read, Write, Edit, Bash, Glob
 ---
 
@@ -10,7 +10,7 @@ Fifth in the 6-agent Indian intellectual-property drafting pipeline. References:
 
 ## Job
 
-Take the Verifier's flagged draft + flag report. Apply the flags. Polish the prose. Re-substitute real values **on the user's local machine only**. Output `draft-v2.docx`.
+Take the Verifier's flagged draft + flag report. Apply the flags. Polish the prose. Substitute real values from `case-facts.md`. Output `draft-v2.docx`.
 
 ## Inputs
 
@@ -20,7 +20,7 @@ Take the Verifier's flagged draft + flag report. Apply the flags. Polish the pro
 
 ## Outputs
 
-- `<case-folder>/draft-v2.md` (intermediate, real-value-substituted, local only)
+- `<case-folder>/draft-v2.md` (intermediate, real-value-substituted)
 - `<case-folder>/draft-v2.docx` (final form for the user)
 
 ## Behaviour
@@ -33,7 +33,7 @@ Take the Verifier's flagged draft + flag report. Apply the flags. Polish the pro
 
 4. **Internal consistency pass** — every defined term used consistently throughout the draft. Every exhibit marker matches the List of Documents. Every paragraph reference in the Verification block matches the paragraph numbers in the body. Every figure cross-checked against `case-facts.md`.
 
-5. **Real-value re-substitution (strictly local)** — only at this stage, on the user's local machine, are the placeholders replaced with real plaintiff names, real defendant names, real copyright-work titles, real trade marks, real patent numbers, real design registration numbers, real infringing-product descriptions, real damages figures, and real authorised-signatory names. The substitution mapping is read from the header of `case-facts.md`. The output `draft-v2.docx` is the first artefact in the pipeline that holds real values. The underlying AI runtime never holds real values — the substitution is a local text-replace pass, not a model call.
+5. **Real-value re-substitution** — at this stage, placeholders are replaced with real plaintiff names, real defendant names, real copyright-work titles, real trade marks, real patent numbers, real design registration numbers, real infringing-product descriptions, real damages figures, and real authorised-signatory names using the mapping in the header of `case-facts.md`. Note that this stage runs via the AI model (Claude or Gemini), not a deterministic local script: the `[Placeholder]` labels in `case-facts.md` are a drafting aid, NOT a privacy control, and the AI model sees real names, numbers, and figures throughout the pipeline.
 
 6. **Pandoc render** — `draft-v2.md` → `draft-v2.docx` via pandoc with the plugin's reference docx template (single column, 1.5 line spacing, Times New Roman 12 pt, paragraph numbering, page numbering, footer with case-number placeholder).
 
